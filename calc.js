@@ -36,6 +36,26 @@ const MACHINES = {
       entries: [{ w: 1, actual: 7000 }], // 7500 PREMIUM（実質7000）
     },
   },
+  eva15: {
+    name: 'エヴァ15 未来への咆哮',
+    url: null, // シミュレーターなし
+    hit: 1 / 319.7,
+    charge: 0,
+    hitLabel: '大当たり',
+    rush: {
+      stProb: 1 / 99.4,
+      stCount: 163,
+      extra: { prob: 1 / 319.7, count: 4 }, // ST終了後の残保留4個での引き戻し
+      hits: [{ w: 1, actual: 1400 }], // 右打ち中はオール1500（実質1400）
+      // ヘソ：10R+ST 3%（実質1400）、3R+ST 56%（実質420）、
+      // 3R通常 41%（実質420）→ 時短100回＋残保留4個で引き戻し（1/319.7）→ 1500（実質1400）でST
+      entries: [
+        { w: 0.03, actual: 1400 },
+        { w: 0.56, actual: 420 },
+        { w: 0.41 * (1 - Math.pow(1 - 1 / 319.7, 104)), actual: 420 + 1400 },
+      ],
+    },
+  },
   kishin2: {
     name: 'リゼロ鬼がかり2',
     url: 'https://rezero-oni2.pachi-fukabori.com/',
@@ -57,7 +77,8 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 // RUSH 1回（初当たりの出玉込み）で獲得出玉が balls 以上になる確率
 function rushAtLeast(machineId, balls) {
   const r = MACHINES[machineId].rush;
-  const q = 1 - Math.pow(1 - r.stProb, r.stCount); // STで1回以上当たる＝継続
+  const miss = Math.pow(1 - r.stProb, r.stCount) * (r.extra ? Math.pow(1 - r.extra.prob, r.extra.count) : 1);
+  const q = 1 - miss; // STで1回以上当たる＝継続
   const all = [...r.hits, ...r.entries].map((x) => x.actual).filter((x) => x > 0);
   const g = all.reduce(gcd);
   const w0 = r.hits.filter((h) => h.actual === 0).reduce((s, h) => s + h.w, 0);

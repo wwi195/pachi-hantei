@@ -13,3 +13,10 @@ test('ハマり：チャージを数えるとレアになる', () => {
   assert.ok(c.hamariAtLeast('ghoul', 1000, true) < c.hamariAtLeast('ghoul', 1000, false));
 });
 test('鬼がかり2はチャージなし（ON/OFFで同じ）', () => assert.equal(c.hamariAtLeast('kishin2', 800, true), c.hamariAtLeast('kishin2', 800, false)));
+test('エヴァ15：RUSH突入約70%・継続約81%（スペック表記と一致）', () => {
+  const r = c.MACHINES.eva15.rush;
+  near(r.entries.reduce((s, e) => s + e.w, 0), 0.704, 0.002);
+  near(1 - Math.pow(1 - r.stProb, r.stCount) * Math.pow(1 - r.extra.prob, r.extra.count), 0.81, 0.005);
+});
+test('エヴァ15：獲得30,000発以上はRUSH約98回に1回（モンテカルロ400万回と一致）', () => near(1 / c.rushAtLeast('eva15', 30000), 98.4, 0.01));
+test('エヴァ15はシミュなし・チャージなし', () => { assert.equal(c.MACHINES.eva15.url, null); assert.equal(c.MACHINES.eva15.charge, 0); });

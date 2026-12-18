@@ -68,10 +68,11 @@
 
   <div class="box">
     <p class="label">機種</p>
-    <div class="seg m3" id="machines">
+    <div class="seg m2" id="machines">
       <button type="button" data-m="ghoul" class="on">e東京喰種<br><small>1/399</small></button>
       <button type="button" data-m="chodeka">超デカ<br><small>1/999</small></button>
       <button type="button" data-m="kishin2">鬼がかり2<br><small>1/349</small></button>
+      <button type="button" data-m="eva15">エヴァ15<br><small>1/319</small></button>
     </div>
     <p class="label" style="margin-top:14px">判定するもの</p>
     <div class="seg m2 kind" id="kinds">
@@ -164,7 +165,8 @@ async function judge() {
   $('msg').textContent = rank ? `${rank}（${once}）` : (o.kind === 'bad' ? 'よくあるハマりの範囲です' : 'よくある出玉の範囲です');
   state.text = [`【ふかぼり判定】${m.name}で${o.big}`, rank ? `${rank}（${once}）` : '', 'あなたの結果も判定してみて👇', '#ふかぼり判定 #パチンコ'].filter(Boolean).join('\n');
   $('bX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(state.text)}&url=${encodeURIComponent(PAGE_URL)}`;
-  $('bSim').href = m.url;
+  $('bSim').style.display = m.url ? '' : 'none';
+  if (m.url) $('bSim').href = m.url;
   const file = new File([state.blob], 'fukabori-hantei.png', { type: 'image/png' });
   const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
   $('bShare').style.display = canFiles ? 'block' : 'none';
