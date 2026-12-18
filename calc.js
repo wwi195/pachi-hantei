@@ -125,16 +125,23 @@ function avgSpinsUntil(machineId, kind, value, countCharge) {
 function avgYenUntil(machineId, kind, value, countCharge) {
   return avgSpinsUntil(machineId, kind, value, countCharge) / MACHINES[machineId].border * 1000;
 }
-// 金額の表示（約1.2万円／約3,400万円／約1.5億円）
+// 大きい数を万・億・兆・京で表す（1京の1万倍＝1垓以上は calc 側で計測不能にする）
+const JP_UNITS = ['', '万', '億', '兆', '京'];
+const JP_LIMIT = 1e20;
+function jpNum(x, minExp = 4) {
+  if (!(x < JP_LIMIT)) return null;
+  const e = Math.floor(Math.log10(Math.max(x, 1)) / 4) * 4;
+  if (e < minExp) return Math.round(x).toLocaleString('ja-JP');
+  const v = x / Math.pow(10, e);
+  return `${v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v).toLocaleString('ja-JP')}${JP_UNITS[e / 4]}`;
+}
+// 金額の表示（約1.2万円／約5,525万円／約14億円／約3.2兆円）
 function yenText(y) {
-  if (!(y < 1e16)) return '計測不能';
-  if (y >= 1e12) return `約${(y / 1e12).toFixed(y >= 1e13 ? 0 : 1)}兆円`;
-  if (y >= 1e8) return `約${(y / 1e8).toFixed(y >= 1e9 ? 0 : 1)}億円`;
-  if (y >= 1e5) return `約${Math.round(y / 1e4).toLocaleString('ja-JP')}万円`;
-  if (y >= 1e4) return `約${(y / 1e4).toFixed(1)}万円`;
-  return `約${(Math.round(y / 100) * 100).toLocaleString('ja-JP')}円`;
+  if (y < 1e4) return `約${(Math.round(y / 100) * 100).toLocaleString('ja-JP')}円`;
+  const t = jpNum(y);
+  return t ? `約${t}円` : '計測不能';
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { MACHINES, rushAtLeast, hamariAtLeast, avgSpinsUntil, avgYenUntil, yenText };
+  module.exports = { MACHINES, rushAtLeast, hamariAtLeast, avgSpinsUntil, avgYenUntil, yenText, jpNum, JP_LIMIT };
 }

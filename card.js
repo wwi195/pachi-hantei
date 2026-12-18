@@ -19,9 +19,16 @@ function rankPctText(p) {
   return v.toFixed(d).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
 }
 
-// 1兆回に1回よりレア（または計算できない）＝計測不能
-const MEASURE_LIMIT = 1e-12;
+// 1垓（京の1万倍）回に1回よりレア、または計算できない＝計測不能（それまでは万・億・兆・京で表示）
+const MEASURE_LIMIT = 1e-20;
 function unmeasurable(p) { return !(p >= MEASURE_LIMIT); }
+// 1億未満はそのまま（36,587）、1億以上は億・兆・京（4.2京）
+function bigNum(x, from = 1e8) {
+  if (x < from) return Math.round(x).toLocaleString('ja-JP');
+  const e = Math.floor(Math.log10(x) / 4) * 4;
+  const v = x / Math.pow(10, e);
+  return `${v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v).toLocaleString('ja-JP')}${['', '万', '億', '兆', '京'][e / 4]}`;
+}
 
 // 運のラベル（良い：神引き/豪運/強運、悪い：伝説級の不運/地獄ハマり/不運）
 function luckLabel(p, kind) {
@@ -37,12 +44,14 @@ function rankLine(p, kind) {
   if (unmeasurable(p)) return `計測不能の${luckLabel(0, kind)}`;
   if (p > CARD_RANK_LIMIT) return null;
   const label = luckLabel(p, kind);
+  // 0.0001%より小さい％は読めないので「上位◯分の1」
+  if (p < 1e-6) return `上位${bigNum(1 / p, 1e4)}分の1${label ? `の${label}` : ''}`;
   return `上位${rankPctText(p)}%${label ? `の${label}` : ''}`;
 }
 
 function onceInText(p, unit) {
-  if (unmeasurable(p)) return '計測不能（1兆回に1回よりレア）';
-  return `${unit ? `${unit}` : ''}約${Math.round(1 / p).toLocaleString()}回に1回`;
+  if (unmeasurable(p)) return '計測不能';
+  return `${unit ? `${unit}` : ''}約${bigNum(1 / p)}回に1回`;
 }
 
 const ShareCard = (() => {

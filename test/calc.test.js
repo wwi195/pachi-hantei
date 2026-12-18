@@ -23,4 +23,4 @@ test('エヴァ15はシミュなし・チャージなし', () => { assert.equal(
 test('平均投資：グール一撃71,300発は約5,525万円分（RUSH約1,198回×RUSH1回あたり約784回転÷千円17回転）', () => near(c.avgYenUntil('ghoul', 'rush', 71300, false), 1197.8 * 399.9 / 0.51 / 17 * 1000, 0.002));
 test('平均投資：ハマりは外れがn-1回続くまでの平均回転数（グール1000回転＝約4,478回転）', () => near(c.avgSpinsUntil('ghoul', 'hamari', 1000, false), 4478, 0.002));
 test('金額の表示', () => { assert.equal(c.yenText(55250000), '約5,525万円'); assert.equal(c.yenText(350000000), '約3.5億円'); assert.equal(c.yenText(12345), '約1.2万円'); });
-test('金額が1京円以上は計測不能、1兆円以上は兆で表示', () => { assert.equal(c.yenText(5e16), '計測不能'); assert.equal(c.yenText(Infinity), '計測不能'); assert.equal(c.yenText(3.2e12), '約3.2兆円'); });
+test('金額は万・億・兆・京で表示、1垓円以上は計測不能', () => { assert.equal(c.yenText(3.2e12), '約3.2兆円'); assert.equal(c.yenText(4.6e18), '約460京円'); assert.equal(c.yenText(1.4e9), '約14億円'); assert.equal(c.yenText(1e20), '計測不能'); assert.equal(c.yenText(Infinity), '計測不能'); });
