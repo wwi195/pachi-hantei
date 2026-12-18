@@ -153,7 +153,8 @@ async function judge() {
       challenge: 'あなたの結果も判定 →', face: 'odoroki', say: p <= 0.01 ? 'ハマりすぎ…こわいです' : p <= 0.1 ? 'これはつらいです…' : 'まだ普通の範囲です' };
   }
   const charge2 = state.kind === 'hamari' && m.charge > 0 && $('charge').checked;
-  o.extra = o.p <= 0.5 ? `引くまでの平均投資 ${yenText(avgYenUntil(state.m, state.kind, n, charge2))}` : '';
+  o.extra = unmeasurable(o.p) ? '引くまでの平均投資 計測不能'
+    : o.p <= 0.5 ? `引くまでの平均投資 ${yenText(avgYenUntil(state.m, state.kind, n, charge2))}` : '';
   const img = new Image();
   img.src = `chara/face-${o.face}.png`;
   try { await img.decode(); } catch (e) { /* 画像なしでもカードは出す */ }
@@ -164,7 +165,7 @@ async function judge() {
   $('bSave').href = url;
 
   const rank = rankLine(o.p, o.kind);
-  const once = o.p <= 0.5 ? onceInText(o.p, o.unit) : '';
+  const once = o.p <= 0.5 || unmeasurable(o.p) ? onceInText(o.p, o.unit) : '';
   $('msg').textContent = rank ? `${rank}（${once}）` : (o.kind === 'bad' ? 'よくあるハマりの範囲です' : 'よくある出玉の範囲です');
   $('invest').textContent = o.extra ? `${o.extra}（千円${m.border}回転・持ち玉を使わず現金で回した場合の目安）` : '';
   state.text = [`【ふかぼり判定】${m.name}で${o.big}`, rank ? `${rank}（${once}）` : '', o.extra, 'あなたの結果も判定してみて👇', '#ふかぼり判定 #パチンコ'].filter(Boolean).join('\n');

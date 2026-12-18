@@ -127,6 +127,8 @@ function avgYenUntil(machineId, kind, value, countCharge) {
 }
 // 金額の表示（約1.2万円／約3,400万円／約1.5億円）
 function yenText(y) {
+  if (!(y < 1e16)) return '計測不能';
+  if (y >= 1e12) return `約${(y / 1e12).toFixed(y >= 1e13 ? 0 : 1)}兆円`;
   if (y >= 1e8) return `約${(y / 1e8).toFixed(y >= 1e9 ? 0 : 1)}億円`;
   if (y >= 1e5) return `約${Math.round(y / 1e4).toLocaleString('ja-JP')}万円`;
   if (y >= 1e4) return `約${(y / 1e4).toFixed(1)}万円`;
