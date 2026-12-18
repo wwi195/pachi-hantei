@@ -2,6 +2,18 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <link rel="canonical" href="https://pachi-fukabori.com/hantei/">
+  <!-- 本番は pachi-fukabori-top の hantei/。旧リンクからのアクセスのみ転送。 -->
+  <script>
+    if (location.hostname === 'wwi195.github.io') {
+      const next = new URL('https://pachi-fukabori.com/hantei/');
+      next.search = location.search;
+      if (!next.searchParams.has('sa_ref')) next.searchParams.set('sa_ref', document.referrer || '');
+      next.hash = location.hash;
+      location.replace(next.href);
+    }
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=https://pachi-fukabori.com/hantei/"></noscript>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ふかぼり判定｜あなたの実戦結果は何回に1回？</title>
   <meta name="description" content="パチンコの一撃出玉やハマり回転数を入れると、確率で「上位何%か」「何回に1回か」を判定して、Xに貼れるカードを作ります。">
