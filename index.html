@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ふかぼり判定｜あなたの実戦結果は何回に1回？</title>
+  <meta name="description" content="パチンコの一撃出玉やハマり回転数を入れると、確率で「上位何%か」「何回に1回か」を判定して、Xに貼れるカードを作ります。">
+  <link rel="icon" href="chara/icon-64.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="パチンコ深堀シミュレーター">
+  <meta property="og:title" content="ふかぼり判定｜あなたの実戦結果は何回に1回？">
+  <meta property="og:description" content="一撃出玉やハマり回転数を入れるだけ。確率で上位何%かを判定してカードにします。">
+  <meta property="og:image" content="https://pachi-fukabori.com/chara/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pachi-fukabori.com/chara/ogp.png">
+  <style>
+    :root { --bg:#0e0f13; --card:#181a21; --line:#2c303b; --text:#eceef3; --sub:#9aa0ad; --acc:#ffb02e; --good:#ffd23a; --bad:#9fc0ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif; }
+    .wrap { max-width:560px; margin:0 auto; padding:14px 14px 40px; }
+    header { display:flex; align-items:center; gap:12px; margin:6px 0 14px; }
+    header img { width:84px; height:auto; flex:none; }
+    .bubble { position:relative; background:#fff; color:#222; border-radius:16px; padding:10px 14px; font-weight:800; font-size:14px; line-height:1.5; }
+    .bubble::before { content:""; position:absolute; left:-9px; top:22px; border:6px solid transparent; border-right:10px solid #fff; border-left:0; }
+    h1 { font-size:22px; margin:0 0 2px; letter-spacing:1px; }
+    h1 span { color:var(--acc); }
+    .lead { color:var(--sub); font-size:13px; margin:0 0 14px; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .label { font-size:12px; color:var(--sub); margin:0 0 6px; font-weight:700; }
+    .seg { display:grid; gap:6px; }
+    .seg.m3 { grid-template-columns:repeat(3,1fr); }
+    .seg.m2 { grid-template-columns:repeat(2,1fr); }
+    .seg button { padding:11px 6px; border-radius:10px; border:1px solid var(--line); background:#1f222b; color:var(--text); font-weight:800; font-size:13px; cursor:pointer; }
+    .seg button.on { background:linear-gradient(135deg,#ffb02e,#ff7a1a); color:#1a1100; border-color:transparent; }
+    .seg.kind button.on[data-kind="hamari"] { background:linear-gradient(135deg,#6f8fd8,#3a5bb0); color:#fff; }
+    .row { display:flex; align-items:center; gap:8px; margin-top:12px; }
+    .row input[type=number] { flex:1; min-width:0; font-size:22px; font-weight:900; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0b0c10; color:var(--text); }
+    .row .unit { font-weight:800; color:var(--sub); }
+    .opt { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--sub); }
+    .opt input { width:18px; height:18px; }
+    .hint { font-size:11px; color:var(--sub); margin:8px 0 0; line-height:1.6; }
+    .go { width:100%; margin-top:14px; padding:14px; border:none; border-radius:999px; font-size:17px; font-weight:900; cursor:pointer;
+      background:linear-gradient(135deg,#ffd23a,#ff7a00); color:#3a0008; }
+    #result { display:none; }
+    #result img { width:100%; border-radius:10px; display:block; }
+    .msg { font-size:15px; font-weight:800; margin:10px 0 4px; line-height:1.6; }
+    .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .btns a, .btns button { display:block; text-align:center; padding:11px 8px; border-radius:999px; border:none; font-weight:900; font-size:14px; text-decoration:none; cursor:pointer; color:#fff; }
+    .b-share { grid-column:1/-1; background:linear-gradient(135deg,#1d9bf0,#06c755); font-size:16px !important; }
+    .b-x { background:#000; border:1px solid #555 !important; }
+    .b-save { background:#444; }
+    .b-sim { grid-column:1/-1; background:#1f222b; border:1px solid var(--line) !important; color:var(--acc) !important; }
+    .err { color:#ff8a8a; font-size:13px; margin-top:8px; display:none; }
+    footer { color:var(--sub); font-size:11px; line-height:1.7; margin-top:24px; }
+    footer a { color:var(--sub); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="chara/face-egao.png" alt="ふかぼりちゃん">
+    <div class="bubble">実戦の結果を入れてね！<br>ふかぼりが確率で判定します</div>
+  </header>
+  <h1><span>ふかぼり</span>判定</h1>
+  <p class="lead">一撃の出玉や、初当たりまでのハマりが「何回に1回」なのかを計算して、Xに貼れるカードにします。</p>
+
+  <div class="box">
+    <p class="label">機種</p>
+    <div class="seg m3" id="machines">
+      <button type="button" data-m="ghoul" class="on">e東京喰種<br><small>1/399</small></button>
+      <button type="button" data-m="chodeka">超デカ<br><small>1/999</small></button>
+      <button type="button" data-m="kishin2">鬼がかり2<br><small>1/349</small></button>
+    </div>
+    <p class="label" style="margin-top:14px">判定するもの</p>
+    <div class="seg m2 kind" id="kinds">
+      <button type="button" data-kind="rush" class="on">🔥 RUSHの一撃出玉</button>
+      <button type="button" data-kind="hamari">💀 初当たりのハマり</button>
+    </div>
+    <div class="row">
+      <input type="number" id="num" inputmode="numeric" min="1" step="1" placeholder="例 71300">
+      <span class="unit" id="unit">発</span>
+    </div>
+    <label class="opt" id="chargeOpt" style="display:none"><input type="checkbox" id="charge"> チャージも当たりに数える</label>
+    <p class="hint" id="hint"></p>
+    <button type="button" class="go" id="go">判定する</button>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="box" id="result">
+    <img id="cardImg" alt="判定カード">
+    <p class="msg" id="msg"></p>
+    <div class="btns">
+      <button type="button" class="b-share" id="bShare">📤 画像付きでXなどに投稿</button>
+      <a class="b-x" id="bX" target="_blank" rel="noopener">Xに投稿</a>
+      <a class="b-save" id="bSave" download="fukabori-hantei.png">画像を保存</a>
+      <a class="b-sim" id="bSim" target="_blank" rel="noopener">この機種のシミュで遊ぶ →</a>
+    </div>
+    <p class="hint" id="shareHint"></p>
+  </div>
+
+  <footer>
+    確率は公表スペックをもとにした理論値の目安です（実機の結果や勝ちを保証するものではありません）。RUSHの一撃は、RUSHに入るときの初当たりの出玉を含めた獲得出玉（実質）で計算しています。<br>
+    ※個人が作った非公式のファンメイド作品です。メーカー・権利者・ホールとは関係ありません。パチンコは18歳以上の遊技です。<br>
+    <a href="https://pachi-fukabori.com/">パチンコ深堀シミュレーター トップ</a>　© パチンコ深堀ちゃんねる
+  </footer>
+</div>
+
+<script src="calc.js"></script>
+<script src="card.js"></script>
+<script>
+'use strict';
+const PAGE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+const state = { m: 'ghoul', kind: 'rush', blob: null, text: '' };
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString();
+
+function track(method) { try { if (window.SiteAnalytics) window.SiteAnalytics.event('share', method); } catch (e) {} }
+
+function refresh() {
+  document.querySelectorAll('#machines button').forEach((b) => b.classList.toggle('on', b.dataset.m === state.m));
+  document.querySelectorAll('#kinds button').forEach((b) => b.classList.toggle('on', b.dataset.kind === state.kind));
+  const m = MACHINES[state.m];
+  const rush = state.kind === 'rush';
+  $('unit').textContent = rush ? '発' : '回転';
+  $('num').placeholder = rush ? '例 71300' : '例 1850';
+  $('chargeOpt').style.display = !rush && m.charge > 0 ? 'flex' : 'none';
+  $('hint').textContent = rush
+    ? 'RUSH1回で獲得した出玉（実質）を入れてください。RUSHに入ったときの初当たりの出玉も含めます。'
+    : `${m.hitLabel}するまでに回した回転数を入れてください（${m.hitLabel}した回転も含む）。`;
+}
+
+function setErr(t) { $('err').textContent = t; $('err').style.display = t ? 'block' : 'none'; }
+
+async function judge() {
+  const n = Math.floor(Number($('num').value));
+  if (!(n > 0)) { setErr('数字を入れてください'); return; }
+  if (n > (state.kind === 'rush' ? 500000 : 30000)) { setErr('数字が大きすぎます'); return; }
+  setErr('');
+  const m = MACHINES[state.m];
+  let o;
+  if (state.kind === 'rush') {
+    const p = rushAtLeast(state.m, n);
+    o = { kind: 'good', big: `一撃${fmt(n)}発`, p, unit: 'RUSH', sub: '獲得出玉（実質）', challenge: 'あなたの結果も判定 →',
+      face: p <= 0.01 ? 'doya' : 'waai', say: p <= 0.01 ? 'ふかぼり、びっくりした' : p <= 0.1 ? 'すごいます！' : 'いい感じです！' };
+  } else {
+    const charge = m.charge > 0 && $('charge').checked;
+    const p = hamariAtLeast(state.m, n, charge);
+    o = { kind: 'bad', big: `${fmt(n)}回転ハマり`, p, unit: '初当たり', sub: charge ? 'チャージ込み' : (m.charge > 0 ? `${m.hitLabel}まで` : ''),
+      challenge: 'あなたの結果も判定 →', face: 'odoroki', say: p <= 0.01 ? 'ハマりすぎ…こわいです' : p <= 0.1 ? 'これはつらいです…' : 'まだ普通の範囲です' };
+  }
+  const img = new Image();
+  img.src = `chara/face-${o.face}.png`;
+  try { await img.decode(); } catch (e) { /* 画像なしでもカードは出す */ }
+  const canvas = ShareCard.draw({ ...o, machine: m.name, urlText: PAGE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), faceImg: img.naturalWidth ? img : null });
+  state.blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  const url = URL.createObjectURL(state.blob);
+  $('cardImg').src = url;
+  $('bSave').href = url;
+
+  const rank = rankLine(o.p, o.kind);
+  const once = o.p <= 0.5 ? onceInText(o.p, o.unit) : '';
+  $('msg').textContent = rank ? `${rank}（${once}）` : (o.kind === 'bad' ? 'よくあるハマりの範囲です' : 'よくある出玉の範囲です');
+  state.text = [`【ふかぼり判定】${m.name}で${o.big}`, rank ? `${rank}（${once}）` : '', 'あなたの結果も判定してみて👇', '#ふかぼり判定 #パチンコ'].filter(Boolean).join('\n');
+  $('bX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(state.text)}&url=${encodeURIComponent(PAGE_URL)}`;
+  $('bSim').href = m.url;
+  const file = new File([state.blob], 'fukabori-hantei.png', { type: 'image/png' });
+  const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  $('bShare').style.display = canFiles ? 'block' : 'none';
+  $('shareHint').textContent = canFiles ? '「画像付きで投稿」からXを選ぶと、カード付きで投稿できます。' : 'Xに画像を付けるときは、先に「画像を保存」してから投稿画面で添付してください。';
+  $('result').style.display = 'block';
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('machines').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.m = b.dataset.m; refresh(); } });
+$('kinds').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.kind = b.dataset.kind; refresh(); } });
+$('go').addEventListener('click', judge);
+$('num').addEventListener('keydown', (e) => { if (e.key === 'Enter') judge(); });
+$('bX').addEventListener('click', () => track('x'));
+$('bSave').addEventListener('click', () => track('save'));
+$('bShare').addEventListener('click', async () => {
+  try {
+    await navigator.share({ files: [new File([state.blob], 'fukabori-hantei.png', { type: 'image/png' })], text: `${state.text}\n${PAGE_URL}` });
+    track('menu');
+  } catch (e) { /* キャンセル */ }
+});
+refresh();
+</script>
+<script src="https://wwi195.github.io/site-analytics/tracker.js?v=15" data-site-id="pachi-hantei" defer></script>
+</body>
+</html>
