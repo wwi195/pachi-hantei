@@ -10,6 +10,8 @@
 const MACHINES = {
   ghoul: {
     name: 'e東京喰種',
+    border: 17, // 回/千円（等価）
+    rushPerSpin: (0.5 + 0.01) / 399.9, // 図柄揃い50%＋チャージ1%でRUSH
     url: 'https://ghoul.pachi-fukabori.com/',
     hit: 1 / 399.9,
     charge: 1 / 399.9,
@@ -24,6 +26,8 @@ const MACHINES = {
   },
   chodeka: {
     name: 'e東京喰種 超デカ',
+    border: 31,
+    rushPerSpin: 1 / 999.9, // 図柄揃いはすべてRUSH
     url: 'https://ghouldeka.pachi-fukabori.com/',
     hit: 1 / 999.9,
     charge: 1 / 538.3,
@@ -38,6 +42,8 @@ const MACHINES = {
   },
   eva15: {
     name: 'エヴァ15 未来への咆哮',
+    border: 16.5,
+    rushPerSpin: 0.704 / 319.7, // 引き戻し込み約70.4%
     url: null, // シミュレーターなし
     hit: 1 / 319.7,
     charge: 0,
@@ -58,6 +64,8 @@ const MACHINES = {
   },
   kishin2: {
     name: 'リゼロ鬼がかり2',
+    border: 16.1,
+    rushPerSpin: 0.55 / 349.9, // 3000直行10%＋1500→RUSH45%
     url: 'https://rezero-oni2.pachi-fukabori.com/',
     hit: 1 / 349.9,
     charge: 0,
@@ -103,6 +111,28 @@ function hamariAtLeast(machineId, spins, countCharge) {
   return Math.exp((spins - 1) * Math.log1p(-p));
 }
 
+// それを引くまでに回す平均の回転数（千円あたりの回転数＝ボーダーで金額にする）
+//   RUSH：その一撃はRUSH 1/p 回に1回 → RUSHは rushPerSpin で来る
+//   ハマり：n回転以上のハマり＝外れが n-1 回続く。それが初めて起きるまでの平均回転数
+function avgSpinsUntil(machineId, kind, value, countCharge) {
+  const m = MACHINES[machineId];
+  if (kind === 'rush') return 1 / (rushAtLeast(machineId, value) * m.rushPerSpin);
+  const h = m.hit + (countCharge ? m.charge : 0);
+  const k = Math.max(0, value - 1);
+  const qk = Math.exp(k * Math.log1p(-h));
+  return (1 - qk) / (h * qk);
+}
+function avgYenUntil(machineId, kind, value, countCharge) {
+  return avgSpinsUntil(machineId, kind, value, countCharge) / MACHINES[machineId].border * 1000;
+}
+// 金額の表示（約1.2万円／約3,400万円／約1.5億円）
+function yenText(y) {
+  if (y >= 1e8) return `約${(y / 1e8).toFixed(y >= 1e9 ? 0 : 1)}億円`;
+  if (y >= 1e5) return `約${Math.round(y / 1e4).toLocaleString('ja-JP')}万円`;
+  if (y >= 1e4) return `約${(y / 1e4).toFixed(1)}万円`;
+  return `約${(Math.round(y / 100) * 100).toLocaleString('ja-JP')}円`;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { MACHINES, rushAtLeast, hamariAtLeast };
+  module.exports = { MACHINES, rushAtLeast, hamariAtLeast, avgSpinsUntil, avgYenUntil, yenText };
 }

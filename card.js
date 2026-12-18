@@ -168,7 +168,7 @@ const ShareCard = (() => {
 
     // 上位◯%（バッジ）
     const rank = rankLine(o.p, o.kind);
-    let y = 430;
+    let y = o.extra ? 405 : 430;
     if (rank) {
       const rs = fit(ctx, rank, 900, 64, JP, mw - 100);
       ctx.font = `900 ${rs}px ${JP}`;
@@ -190,6 +190,13 @@ const ShareCard = (() => {
     const ls = fit(ctx, lines.join('　'), 'bold', 38, JP, mw);
     ctx.font = `bold ${ls}px ${JP}`;
     ctx.fillText(lines.join('　'), cx, y);
+    // 追加の1行（引くまでの平均投資など）
+    if (o.extra) {
+      ctx.fillStyle = good ? '#ffe28a' : '#bcd4ff';
+      const es = fit(ctx, o.extra, 'bold', 34, JP, mw);
+      ctx.font = `bold ${es}px ${JP}`;
+      ctx.fillText(o.extra, cx, y + 50);
+    }
 
     // 下：URLと挑戦の一言
     ctx.fillStyle = 'rgba(0,0,0,.45)';
